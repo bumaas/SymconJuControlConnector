@@ -5,9 +5,10 @@
 Folgende Module beinhaltet das JuControlConnector Repository:
 
 - __JuControlDevice__ ([Dokumentation](JuControlDevice))  
-	Anbindung einer Judo i-soft safe Wasserenthärtungsanlage. Aktuell werden folgende Gerätetypen unterstützt:
+	Anbindung einer Judo i-soft Wasserenthärtungsanlage über die myjudo-Cloud. Unterstützt werden folgende Gerätetypen:
   * Judo i-soft SAFE+
-  * Judo i-soft plus
+  * Judo i-soft K SAFE+
+  * Judo i-soft plus (am wenigsten erprobt)
 
 ## Tests
 

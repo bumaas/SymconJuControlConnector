@@ -6,26 +6,29 @@ Instanz der Enthärtungsanlage.
 1. [Funktionsumfang](#1-funktionsumfang)
 2. [Voraussetzungen](#2-voraussetzungen)
 3. [Software-Installation](#3-software-installation)
-4. [Einrichten der Instanzen in IP-Symcon](#4-einrichten-der-instanzen-in-ip-symcon)
+4. [Einrichten der Instanzen in Symcon](#4-einrichten-der-instanzen-in-symcon)
 5. [Statusvariablen und Profile](#5-statusvariablen-und-profile)
 6. [WebFront](#6-webfront)
 7. [PHP-Befehlsreferenz](#7-php-befehlsreferenz)
 
 ### 1. Funktionsumfang
 
-Stellt die Verbindung zur Judo Wasserenthärtungsanlage her. Die Verbindung läuft über die API des Hersteller (myjudo) mittels Benutzername und Passwort. Aktuell werden folgende Gerätetypen unterstützt:
+Stellt die Verbindung zur Judo Wasserenthärtungsanlage her. Die Verbindung läuft über die API des Herstellers (myjudo) mittels Benutzername und Passwort. Unterstützt werden folgende Gerätetypen:
 * Judo i-soft SAFE+
+* Judo i-soft K SAFE+
 * Judo i-soft plus
+
+Erprobt ist das Modul an einer i-soft SAFE+. Die i-soft K SAFE+ ist über Rückmeldungen eines Anwenders abgesichert. Die i-soft plus liefert einen anderen Datensatz und ist am wenigsten erprobt; für sie steht derzeit kein Testgerät zur Verfügung.
 
 ### 2. Voraussetzungen
 
-- IP-Symcon ab Version 5.5
+- Symcon ab Version 7.0
 
 ### 3. Software-Installation
 
 Über den Module Store das 'JuControlDevice'-Modul installieren.
 
-### 4. Einrichten der Instanzen in IP-Symcon
+### 4. Einrichten der Instanzen in Symcon
 
  Unter 'Instanz hinzufügen' kann das 'JuControlDevice'-Modul mithilfe des Schnellfilters gefunden werden.  
 	- Weitere Informationen zum Hinzufügen von Instanzen in der [Dokumentation der Instanzen](https://www.symcon.de/service/dokumentation/konzepte/instanzen/#Instanz_hinzufügen)
@@ -36,7 +39,7 @@ __Konfigurationsseite__:
 |------------------------|-----------------------|----------------------------------------------------------------------------------------------------------|
 | Username               | Benutzername        	 | Benutzername des myjudo-Accounts                                                                         |
 | Password               | Passwort      		      | zugehöriges Benutzerpasswort                                                                             |
-| DeviceType             | Gerätetyp		           | Auswahl des Gerätetyps                                                                                   |
+| DeviceType             | Gerätetyp		           | Auswahl des Gerätetyps (i-soft SAFE+, i-soft K SAFE+ oder i-soft plus)                                   |
 | SerialNumber | Gerätenummer		     | Angabe der Gerätenummer. Falls keine Gerätenummer angegeben ist, wird das erste gefundene Gerät genommen |
 | RefreshRate            | Refreshrate		         | Aktualisierungsintervall in Sekunden                                                                     |
 
@@ -96,7 +99,7 @@ Die Statusvariablen/Kategorien werden automatisch angelegt. Das Löschen einzeln
 
 ### 6. WebFront
 
-Anzeige der aktuellen Betriebsdaten der Enthärtungsanlage und Möglichkeit Betriebsparameter (bspw. Wasserszene, Resthärten, ...) zu verändern (zur Zeit nur i-soft SAFE+).
+Anzeige der aktuellen Betriebsdaten der Enthärtungsanlage und Möglichkeit, Betriebsparameter zu verändern: Wasserstopp, Wunschhärte und Härten der Wasserszenen, Dauer der Wasserszenen sowie die Grenzwerte des Leckageschutzes (maximale Entnahmezeit, Entnahmemenge und Durchfluss). Bei der i-soft SAFE+ und der i-soft K SAFE+ lassen sich zusätzlich die aktive Wasserszene, Urlaubs- und Sleepmodus, die Regeneration und der Salzvorrat schalten.
 
 ### 7. PHP-Befehlsreferenz
 
