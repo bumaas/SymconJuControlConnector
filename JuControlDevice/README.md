@@ -57,8 +57,8 @@ Die Statusvariablen/Kategorien werden automatisch angelegt. Das Löschen einzeln
 | Seriennummer		                 |       | String	   | Seriennummer der Anlage |
 | Ziel-Wasserhärte	              |       | Integer	  | Aktuell eingestellte Zielwasserhärte |
 | Ist-Wasserhärte	               |       | Float		   | Wasserhärte eingangseitig (vom Versorger) |
-| Füllstand Salz	                |       | Integer	  | Aktueller Füllstand des Salzbehälters |
-| Salzvorrat                     | saltLevel | Integer | Salzvorrat in kg. Schaltbar (nur i-soft SAFE+/K SAFE+): nach dem Nachfüllen den neuen Gesamtbestand eintragen (0–50 kg, angezeigter Bestand plus nachgefüllte Menge) — die Anlage kennt kein „Nachfüllen", nur das Setzen des Bestands |
+| Füllstand Salz	                |       | Integer	  | Aktueller Füllstand des Salzbehälters in Prozent, bezogen auf 50 kg (i-soft SAFE+) bzw. 25 kg (i-soft K SAFE+), höchstens 100 % |
+| Salzvorrat                     | saltLevel | Integer | Salzvorrat in kg. Schaltbar (nur i-soft SAFE+/K SAFE+): nach dem Nachfüllen den neuen Gesamtbestand eintragen (angezeigter Bestand plus nachgefüllte Menge, bei der i-soft SAFE+ bis 50 kg, bei der i-soft K SAFE+ bis 25 kg). Die Anlage kennt kein „Nachfüllen“, nur das Setzen des Bestands |
 | Aktueller Durchfluss           |       | Integer	  | Aktueller Wasserdurchfluss |
 | Batteriezustand Notstrommodul  |       | Integer	  | Zustand der Notstromversorgung |
 | Aktive Wasserszene	            |       | Integer	  | Aktiver Wasserszene |
@@ -94,6 +94,7 @@ Die Statusvariablen/Kategorien werden automatisch angelegt. Das Löschen einzeln
 | JCD.Waterscene | Integer |
 | JCD.WSHolidayMode | Integer |
 | JCD.kg | Integer |
+| JCD.kg.KSafe | Integer |
 | JCD.dH_float | Float |
 | JCD.NoYes | Boolean |
 
@@ -125,6 +126,9 @@ V1.4
   Verbindungsfehler), bei Erholung ein Hinweis. Das Zugriffstoken steht nicht mehr im Protokoll.
 - Korrektur: Eine Wunschhärte ab 10 °dH kam falsch an der Anlage an (10 °dH wurden zu 16 °dH).
   Das betraf die Variable für die Härte im Normalbetrieb und das Umschalten auf die Szene „Normal“.
+- Korrektur: Bei der i-soft K SAFE+ bezieht sich der Füllstand jetzt auf ihren 25-kg-Salzbehälter, vorher
+  zeigte er nur die Hälfte an. Der Salzvorrat lässt sich dort bis 25 kg setzen. Der Füllstand zeigt
+  höchstens 100 %, auch wenn die Anlage nach dem Nachfüllen mehr Salz zählt, als in den Behälter passt.
 
 20.01.2023
 V1.3

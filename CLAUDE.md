@@ -13,7 +13,7 @@ Ursprünglich von tlowcode, seit 2024 hier weitergepflegt.
 - `libs/WebClient.php` — die **einzige** Netzschicht, curl mit `CURLOPT_HEADER`
   (Fremdcode von wolbolar, deshalb im Stil abweichend)
 - `libs/DebugHelper.php` — Debug-Ausgaben
-- `tests/` — acht Prüfskripte, `harness.php` plus der Kernel-Stub als Submodul (siehe unten)
+- `tests/` — neun Prüfskripte, `harness.php` plus der Kernel-Stub als Submodul (siehe unten)
 - `library.json` — Version, Build, Datum (Konvention siehe globale `CLAUDE.md`)
 
 Die Modulklasse erbt **`IPSModule`**, nicht `IPSModuleStrict` — anders als die neueren
@@ -29,6 +29,7 @@ C:/php/php tests/check-variable-registration.php   # Positionen der Statusvariab
 C:/php/php tests/check-webclient-response.php      # Zerlegen der HTTP-Antwort (11)
 C:/php/php tests/check-request-failures.php        # Fehlschläge, Ursache, Token-Maskierung (33)
 C:/php/php tests/check-hardness-command.php        # Wunschhärte hex in Register 60/201 (36)
+C:/php/php tests/check-salt-container.php          # Salzbehälter je Gerätekennung (26)
 C:/php/php tests/check_locale.php                  # Übersetzungs-Vollständigkeit
 ```
 
@@ -131,6 +132,14 @@ Typenschild eine i-soft SAFE+ (Bestellnummer 8203521) und meldet `0x33`. Die neu
 Generation erkennt die Web-App an einem Bit in Block 790, Byte 1, nicht an der Kennung.
 `0x42` und `0x57` kennt das Modul nicht; ohne Datensatz eines solchen Geräts nicht freischalten.
 Die K SAFE+ gehört in der Web-App zur K-Reihe (eigene Ansicht, Salzbehälter 25 kg statt 50 kg).
+
+**Salzbehälter je Kennung** (`SALT_CONTAINER_KG`, seit build 37): K SAFE+ 25 kg laut
+Einbau- und Betriebsanleitung 1703662, technische Daten („Inhalt des Salzvorratsbehälters
+25 kg“), alle anderen 50 kg. Davon hängen Füllstand in Prozent, Obergrenze beim Setzen und
+das Profil (`JCD.kg` bzw. `JCD.kg.KSafe`) ab. Maßgeblich ist die Kennung aus der Cloud;
+ändert sie sich, registriert `RefreshData` die Variablen neu, damit das Profil mitzieht.
+Der Zähler der Anlage kann über den Behälter steigen (Rest plus voller Sack, an der
+K SAFE+ 30 kg gesehen), deshalb ist der Füllstand auf 100 % begrenzt.
 
 Anlagenspezifisches (Instanz-IDs, wer welches Gerät beisteuert) gehört nicht hierher,
 sondern in die nicht committete `CLAUDE.local.md`.

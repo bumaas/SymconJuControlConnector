@@ -80,8 +80,13 @@ class JuControlDevice extends IPSModule
     private const DT_I_SOFT_K_SAFE_PLUS = '0x67'; //kompakte SAFE+
     private const DT_I_SOFT_PLUS        = 'i-soft plus';
 
-    /** Fassungsvermögen des Salzbehälters in kg (100 % Füllstand; Grenze für das Setzen des Salzvorrats) */
-    private const SALT_CONTAINER_KG = 50;
+    /**
+     * Fassungsvermögen des Salzbehälters in kg je Gerätekennung (100 % Füllstand; Grenze für das
+     * Setzen des Salzvorrats). K SAFE+ laut Einbau- und Betriebsanleitung 1703662, technische Daten:
+     * „Inhalt des Salzvorratsbehälters 25 kg“; die Web-App rechnet ebenso. Übrige Geräte 50 kg.
+     */
+    private const SALT_CONTAINER_KG         = [self::DT_I_SOFT_K_SAFE_PLUS => 25];
+    private const SALT_CONTAINER_KG_DEFAULT = 50;
 
     /**
      * Erwartete Länge des Datenfelds je ausgewertetem Block der i-soft SAFE+ (Block 93: ohne
@@ -137,7 +142,8 @@ class JuControlDevice extends IPSModule
         $this->RegisterProfileInteger('JCD.dH_int', 'Drops', '', ' °dH', 0, 50, 1);
         $this->RegisterProfileFloat('JCD.dH_float', 'Drops', '', ' °dH', 0, 50, 0.1);
         $this->RegisterProfileInteger('JCD.Days', 'Clock', '', $this->Translate(' days'), 0, 0, 0);
-        $this->RegisterProfileInteger('JCD.kg', '', '', ' kg', 0, self::SALT_CONTAINER_KG, 1);
+        $this->RegisterProfileInteger('JCD.kg', '', '', ' kg', 0, self::SALT_CONTAINER_KG_DEFAULT, 1);
+        $this->RegisterProfileInteger('JCD.kg.KSafe', '', '', ' kg', 0, self::SALT_CONTAINER_KG[self::DT_I_SOFT_K_SAFE_PLUS], 1);
         $this->RegisterProfileInteger('JCD.Liter', 'Wave', '', $this->Translate(' liters'), 0, 99999999, 1);
         $this->RegisterProfileInteger('JCD.Hours', 'Clock', '', $this->Translate(' hours'), 0, 10, 1); // Wasserszenen-Zeiten aller Gerätetypen
         $this->RegisterProfileInteger('JCD.Minutes.WSMaxPeriodOfUse', 'Clock', '', $this->Translate(' minutes'), 0, 600, 10);
@@ -154,7 +160,12 @@ class JuControlDevice extends IPSModule
         $this->RegisterVariableString(self::VAR_IDENT_DEVICESTATE, $this->Translate('State'), '', ++$position);
         $this->RegisterVariableFloat(self::VAR_IDENT_INPUT_HARDNESS, $this->Translate('Input water hardness'), 'JCD.dH_float', ++$position);
         $this->RegisterVariableInteger(self::VAR_IDENT_TARGET_HARDNESS, $this->Translate('Desired water hardness'), 'JCD.dH_int', ++$position);
-        $this->RegisterVariableInteger(self::VAR_IDENT_SALTLEVEL, $this->Translate('Salt storage'), 'JCD.kg', ++$position);
+        $this->RegisterVariableInteger(
+            self::VAR_IDENT_SALTLEVEL,
+            $this->Translate('Salt storage'),
+            $this->saltContainerKg() === self::SALT_CONTAINER_KG_DEFAULT ? 'JCD.kg' : 'JCD.kg.KSafe',
+            ++$position
+        );
         $this->RegisterVariableInteger(self::VAR_IDENT_RANGESALTPERCENT, $this->Translate('Fill level salt'), '~Intensity.100', ++$position);
         $this->RegisterVariableInteger(self::VAR_IDENT_RANGESALTDAYS, $this->Translate('Range salt storage'), 'JCD.Days', ++$position);
         $this->RegisterVariableInteger(self::VAR_IDENT_CURRENTFLOW, $this->Translate('Water flow'), 'JCD.lph', ++$position);
@@ -722,8 +733,9 @@ class JuControlDevice extends IPSModule
                 // mit index 94 hat die Anlage 25 kg, 1 kg und 0 kg übernommen und über
                 // rangeSaltPercent (50/2/0) zurückgemeldet; mit index 86 blieb der Wert stehen
                 // und die Variable fiel beim nächsten RefreshData wieder auf den alten Stand.
-                if ($Value < 0 || $Value > self::SALT_CONTAINER_KG) {
-                    $this->LogMessage(sprintf('Salt storage not set: %s kg is outside 0-%d kg', $Value, self::SALT_CONTAINER_KG), KL_WARNING);
+                $containerKg = $this->saltContainerKg();
+                if ($Value < 0 || $Value > $containerKg) {
+                    $this->LogMessage(sprintf('Salt storage not set: %s kg is outside 0-%d kg', $Value, $containerKg), KL_WARNING);
                     return;
                 }
                 $Value           = (int)$Value; // Kommando und SetValue müssen denselben Wert tragen
@@ -1069,9 +1081,10 @@ class JuControlDevice extends IPSModule
 
         /* Salt Info */
         if ($this->isBlockUsable($deviceData, 94)) {
-            $saltInfo         = explode(':', $this->getInValue($deviceData, 94));
-            $SaltLevel        = $saltInfo[0] / 1000; //Salzgewicht in kg
-            $SaltLevelPercent = (int)(2 * $SaltLevel);
+            $saltInfo  = explode(':', $this->getInValue($deviceData, 94));
+            $SaltLevel = $saltInfo[0] / 1000; //Salzgewicht in kg
+            // Der Zähler der Anlage kann über den Behälter steigen (Rest plus voller Sack, K SAFE+ am 24.10.2026: 30 kg)
+            $SaltLevelPercent = min(100, (int)($SaltLevel * 100 / $this->saltContainerKg()));
             $this->updateIfNecessary($SaltLevelPercent, self::VAR_IDENT_RANGESALTPERCENT);
             $this->updateIfNecessary(round($SaltLevel, 0, PHP_ROUND_HALF_UP), self::VAR_IDENT_SALTLEVEL);
             $this->updateIfNecessary($saltInfo[1], self::VAR_IDENT_RANGESALTDAYS); //Salzreichweite in Tagen
@@ -1268,6 +1281,7 @@ class JuControlDevice extends IPSModule
                             if ($this->ReadAttributeString(self::ATTR_DEVICE_DT) !== $dt) {
                                 // Die Property kann abweichen (K SAFE+ als „SAFE+" eingerichtet); Kommandos mit falscher Kennung beantwortet die Cloud leer
                                 $this->WriteAttributeString(self::ATTR_DEVICE_DT, $dt);
+                                $this->RegisterVariables($this->ReadPropertyString(self::PROP_DEVICETYPE)); // Profil des Salzvorrats folgt der Kennung
                             }
                             $this->updateIfNecessary(
                                 match ($dt) {
@@ -1520,6 +1534,13 @@ class JuControlDevice extends IPSModule
     public function TestConnection(): bool
     {
         return $this->Login();
+    }
+
+    /** Fassungsvermögen des Salzbehälters nach der Gerätekennung laut Cloud, vor dem ersten RefreshData nach der Property */
+    private function saltContainerKg(): int
+    {
+        $dt = $this->ReadAttributeString(self::ATTR_DEVICE_DT) ?: $this->ReadPropertyString(self::PROP_DEVICETYPE);
+        return self::SALT_CONTAINER_KG[$dt] ?? self::SALT_CONTAINER_KG_DEFAULT;
     }
 
     /**

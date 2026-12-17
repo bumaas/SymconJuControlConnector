@@ -91,9 +91,9 @@ $m->kommandoAntwort = '{"status":"ok"}';
 
 /* E. i-soft K SAFE+ (0x67): dt folgt dem Gerätetyp — beim Salz und bei den bestehenden Kommandos */
 $k = neueInstanz('0x67');
-schalte($k, 'saltLevel', 30, 'E. K SAFE+: Salzvorrat 30 kg');
-pruefe(enthaelt($k, 'command=write%20data&dt=0x67&index=94&data=3075&da=0x1'), 'dt=0x67, 30000 g = 3075 — ' . letztesKommando($k));
-pruefe($k->werte()['saltLevel'] === 30, 'Variable saltLevel auf 30');
+schalte($k, 'saltLevel', 20, 'E. K SAFE+: Salzvorrat 20 kg');
+pruefe(enthaelt($k, 'command=write%20data&dt=0x67&index=94&data=204E&da=0x1'), 'dt=0x67, 20000 g = 204E — ' . letztesKommando($k));
+pruefe($k->werte()['saltLevel'] === 20, 'Variable saltLevel auf 20');
 schalte($k, 'Regeneration', true, 'E. K SAFE+: Regeneration starten');
 pruefe(enthaelt($k, 'dt=0x67&index=65&data=&da=0x1'), 'Regeneration mit dt=0x67 — ' . letztesKommando($k));
 schalte($k, 'wsMaxWaterFlow', 2000, 'E. K SAFE+: Max. Durchfluss 2000 l/h');
@@ -118,15 +118,15 @@ $g->cloudAntwort = json_encode(['status' => 'ok', 'data' => [[
 echo "\nG. Property 0x33, Cloud meldet dt=0x67\n";
 pruefe($g->RefreshData() === true, 'RefreshData erfolgreich');
 pruefe($g->werte()['deviceType'] === 'i-soft K SAFE+', 'Gerätetyp aus der Cloud erkannt');
-schalte($g, 'saltLevel', 29, 'G. Salzvorrat 29 kg');
-pruefe(enthaelt($g, 'dt=0x67&index=94&data=4871&da=0x1'), 'Kommando mit der Cloud-Kennung 0x67 — ' . letztesKommando($g));
+schalte($g, 'saltLevel', 24, 'G. Salzvorrat 24 kg');
+pruefe(enthaelt($g, 'dt=0x67&index=94&data=C05D&da=0x1'), 'Kommando mit der Cloud-Kennung 0x67 — ' . letztesKommando($g));
 schalte($g, 'Regeneration', true, 'G. Regeneration starten');
 pruefe(enthaelt($g, 'dt=0x67&index=65&data=&da=0x1'), 'Regeneration mit 0x67 — ' . letztesKommando($g));
 
 /* H. Leere Cloud-Antwort (so reagiert die Cloud auf eine falsche Kennung): kein Abbruch, Fehler im Protokoll */
 $g->kommandoAntwort = '';
 schalte($g, 'saltLevel', 10, 'H. Cloud antwortet leer');
-pruefe($g->werte()['saltLevel'] === 29, 'Variable saltLevel unverändert (29)');
+pruefe($g->werte()['saltLevel'] === 24, 'Variable saltLevel unverändert (24)');
 pruefe(logsMitStufe($g, KL_ERROR) !== [], 'Fehler protokolliert');
 
 /* I. Kein Gerätetyp gewählt (Formular auf „Bitte Gerätetyp wählen" zurückgesetzt und gespeichert):
