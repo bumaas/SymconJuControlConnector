@@ -118,5 +118,13 @@ ist nur über Rückmeldungen eines Anwenders abgesichert — Änderungen an Komm
 Registern dort also nicht ohne Gegenprobe. Die **i-soft plus** wird im Formular angeboten,
 liefert aber einen anderen Datensatz (`RefreshData_iSoftPlus`) und ist am wenigsten erprobt.
 
+**Gerätekennungen laut Web-App** (`js/deviceList.js` auf www.myjudo.eu, Stand version=2369):
+`0x33` und `0x56` heißen dort „i-soft safe“, `0x57` „i-soft SAFE+“, `0x42` und `0x67`
+„i-soft K SAFE+“, `0x43` „i-soft K“. Die Namen täuschen: Das Referenzgerät ist laut
+Typenschild eine i-soft SAFE+ (Bestellnummer 8203521) und meldet `0x33`. Die neue
+Generation erkennt die Web-App an einem Bit in Block 790, Byte 1, nicht an der Kennung.
+`0x42` und `0x57` kennt das Modul nicht; ohne Datensatz eines solchen Geräts nicht freischalten.
+Die K SAFE+ gehört in der Web-App zur K-Reihe (eigene Ansicht, Salzbehälter 25 kg statt 50 kg).
+
 Anlagenspezifisches (Instanz-IDs, wer welches Gerät beisteuert) gehört nicht hierher,
 sondern in die nicht committete `CLAUDE.local.md`.
