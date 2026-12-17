@@ -123,6 +123,8 @@ V1.4
 - Einzelne Aussetzer der JUDO-Cloud erscheinen nicht mehr als Fehler im Meldungsprotokoll. Erst nach
   drei fehlgeschlagenen Abrufen in Folge kommt eine Warnung mit der Ursache (HTTP-Code bzw.
   Verbindungsfehler), bei Erholung ein Hinweis. Das Zugriffstoken steht nicht mehr im Protokoll.
+- Korrektur: Eine Wunschhärte ab 10 °dH kam falsch an der Anlage an (10 °dH wurden zu 16 °dH).
+  Das betraf die Variable für die Härte im Normalbetrieb und das Umschalten auf die Szene „Normal“.
 
 20.01.2023
 V1.3

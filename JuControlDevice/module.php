@@ -572,7 +572,9 @@ class JuControlDevice extends IPSModule
                 $strSerialnumber = '&serial_number=';
                 break;
             case self::VAR_IDENT_HARDNESS_NORMAL:
-                $command         = "write%20data&dt=$dt&index=60&data=" . $Value . '&da=0x1&action=normal';
+                // Die Anlage liest data hexadezimal: index=60&data=10 ergab 16 °dH (gemessen an der
+                // SAFE+ #58649, 17.12.2026). Die Web-App sendet ebenso (härte).toString(16).
+                $command         = "write%20data&dt=$dt&index=60&data=" . dechex((int)$Value) . '&da=0x1&action=normal';
                 $strSerialnumber = '&serial_number=';
                 break;
             case self::VAR_IDENT_WATERSTOP_MAXPERIODOFUSE:
@@ -665,7 +667,8 @@ class JuControlDevice extends IPSModule
                 switch ($Value) {
                     case 0:
                         $action   = 'normal';
-                        $hardness = $this->GetValue(self::VAR_IDENT_HARDNESS_NORMAL);
+                        // hex wie Register 60; die Szenen 202 bis 205 sendet auch die Web-App dezimal
+                        $hardness = dechex((int)$this->GetValue(self::VAR_IDENT_HARDNESS_NORMAL));
                         $command  = "write%20data&dt=$dt&index=201&data=" . $hardness . '&da=0x1&disable_time=' . '&action=' . $action;
                         break;
                     case 1:

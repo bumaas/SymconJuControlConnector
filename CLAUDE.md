@@ -13,7 +13,7 @@ Ursprünglich von tlowcode, seit 2024 hier weitergepflegt.
 - `libs/WebClient.php` — die **einzige** Netzschicht, curl mit `CURLOPT_HEADER`
   (Fremdcode von wolbolar, deshalb im Stil abweichend)
 - `libs/DebugHelper.php` — Debug-Ausgaben
-- `tests/` — sieben Prüfskripte, `harness.php` plus der Kernel-Stub als Submodul (siehe unten)
+- `tests/` — acht Prüfskripte, `harness.php` plus der Kernel-Stub als Submodul (siehe unten)
 - `library.json` — Version, Build, Datum (Konvention siehe globale `CLAUDE.md`)
 
 Die Modulklasse erbt **`IPSModule`**, nicht `IPSModuleStrict` — anders als die neueren
@@ -28,6 +28,7 @@ C:/php/php tests/check-salt-refill.php             # Salzvorrat und Gerätekennu
 C:/php/php tests/check-variable-registration.php   # Positionen der Statusvariablen (4)
 C:/php/php tests/check-webclient-response.php      # Zerlegen der HTTP-Antwort (11)
 C:/php/php tests/check-request-failures.php        # Fehlschläge, Ursache, Token-Maskierung (33)
+C:/php/php tests/check-hardness-command.php        # Wunschhärte hex in Register 60/201 (36)
 C:/php/php tests/check_locale.php                  # Übersetzungs-Vollständigkeit
 ```
 
@@ -75,6 +76,11 @@ sofort als `ERROR`, weil dort eine Anwenderaktion verloren geht.
   Salzvorrat ist `index=94` richtig, obwohl das JUDO-Kommandobyte 0x56 = 86 wäre — am Gerät
   gemessen (SAFE+ #58649, 08.09.2026): mit 94 übernimmt die Anlage den Wert, mit 86 nicht.
   Mehrbyte-Werte gehen als Little-Endian durch `formatEndian()`.
+- **`data` ist immer hexadezimal**, auch bei einem einzelnen Byte. `index=60&data=10` stellte
+  16 °dH ein (SAFE+, gemessen 17.12.2026); bis build 35 schickte das Modul die Wunschhärte
+  dezimal, was erst ab 10 °dH auffällt. Ausnahme sind die Szenen 202 bis 205: Dort sendet
+  auch die Web-App den dezimalen Wert aus dem Cloud-Datensatz, was das Gerät daraus macht,
+  ist nicht gemessen. Vorbild für neue Kommandos ist `js/knm_config.js` der Web-App.
 
 ## Cloud-Daten und ihre Störungen
 
